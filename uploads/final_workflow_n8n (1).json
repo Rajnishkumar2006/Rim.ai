@@ -1,0 +1,2343 @@
+{
+  "name": "final_workflow_n8n",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "5db8ff0b-8a43-4eb7-a29c-2e285caa5dcd",
+      "name": "Daily Document Sync",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "returnAll": true,
+        "filter": {
+          "driveId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "My Drive"
+          },
+          "folderId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "root"
+          },
+          "whatToSearch": "files"
+        },
+        "options": {}
+      },
+      "id": "f0ea3b84-59d8-44f4-a66c-df1b0710e7fa",
+      "name": "Fetch Google Drive Files",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        464,
+        640
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "pYMVLl6hoCkEPJpb",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 6
+      },
+      "id": "3fc4e895-0bc6-4d38-b275-df220e2bb77a",
+      "name": "Merge All Data Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        688,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "returnAll": true,
+        "simple": false,
+        "options": {}
+      },
+      "id": "214a074f-42d3-49c7-813a-be600728e6a9",
+      "name": "Fetch Notion Pages",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {}
+      },
+      "id": "08ec9901-cae2-4a4f-9415-62a2f1799a97",
+      "name": "Fetch Slack Files",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        464,
+        1024
+      ],
+      "webhookId": "655b2fb7-fa92-4649-9ab9-39199b7d7108"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "list",
+        "owner": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "filePath": "/"
+      },
+      "id": "41f24079-514b-4300-b5e5-a2f381760e8c",
+      "name": "Fetch GitHub Files",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        1216
+      ],
+      "webhookId": "bbeb89ed-6cdf-4451-a40c-c7d782a7291f"
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "operation": "list",
+        "returnAll": true,
+        "filters": {}
+      },
+      "id": "80af1cb8-272a-4729-93d5-77cdc5a9661f",
+      "name": "Fetch Dropbox Files",
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        464,
+        1408
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "folderId": "root"
+      },
+      "id": "4cf54af7-90f9-4ba0-93d5-dd6f5ce6506d",
+      "name": "Fetch OneDrive Files",
+      "type": "n8n-nodes-base.microsoftOneDrive",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "documentId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "documentName",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "source",
+              "value": "={{ $json.source || \"Unknown\" }}",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "documentUrl",
+              "value": "={{ $json.webViewLink || $json.webUrl || $json.url || $json.url_private || $json.html_url || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "5",
+              "name": "lastModified",
+              "value": "={{ $json.modifiedTime || $json.last_edited_time || $json.timestamp || $json.lastModifiedDateTime || $json.server_modified || $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "6",
+              "name": "author",
+              "value": "={{ $json.owners?.[0]?.emailAddress || $json.created_by?.name || $json.user || $json.owner?.login || \"Unknown\" }}",
+              "type": "string"
+            },
+            {
+              "id": "7",
+              "name": "userId",
+              "value": "={{ $json.owners?.[0]?.emailAddress || $json.user || $json.owner?.login || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "8",
+              "name": "permissions",
+              "value": "={{ JSON.stringify($json.permissions || $json.shared || []) }}",
+              "type": "string"
+            },
+            {
+              "id": "9",
+              "name": "owner",
+              "value": "={{ $json.owner?.login || $json.owners?.[0]?.emailAddress || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "10",
+              "name": "repository",
+              "value": "={{ $json.repository?.name || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "11",
+              "name": "mimeType",
+              "value": "={{ $json.mimeType || $json.mimetype || $json.file?.mimeType || \"application/octet-stream\" }}",
+              "type": "string"
+            },
+            {
+              "id": "12",
+              "name": "fileSize",
+              "value": "={{ $json.size || $json.file?.size || 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "13",
+              "name": "path",
+              "value": "={{ $json.path || $json.path_lower || $json.filePath || \"\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a0e50897-b18e-4806-b24d-5409c9394197",
+      "name": "Normalize Metadata",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        912,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ \"SELECT document_id, last_modified, content_hash FROM document_metadata WHERE document_id = '\" + $json.documentId + \"' LIMIT 1\" }}",
+        "options": {}
+      },
+      "id": "63d59dbd-0c89-4bd8-9637-b95cf0263b3c",
+      "name": "Check If Already Indexed",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1136,
+        1216
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "zgZqNLyFT60Hk6BS",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "or",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $(\"Check If Already Indexed\").item.json.document_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "isEmpty"
+              }
+            },
+            {
+              "leftValue": "={{ $(\"Check If Already Indexed\").item.json.last_modified }}",
+              "rightValue": "={{ $(\"Normalize Metadata\").item.json.lastModified }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bf5c1ecd-6950-4aee-83a7-4abdb164a117",
+      "name": "Filter New/Updated Documents",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        1360,
+        1216
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e65b48e1-6ca1-4488-b683-a083d08ce5bb",
+      "name": "Indexing Complete",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1408,
+        312
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "list",
+          "value": "onyx_knowledge_base"
+        },
+        "embeddingBatchSize": 50,
+        "options": {
+          "collectionConfig": {
+            "vectors": {
+              "size": 1536,
+              "distance": "Cosine"
+            },
+            "optimizers_config": {
+              "indexing_threshold": 20000
+            },
+            "hnsw_config": {
+              "m": 16,
+              "ef_construct": 100
+            }
+          },
+          "contentPayloadKey": "content",
+          "metadataPayloadKey": "metadata"
+        }
+      },
+      "id": "711551ca-8377-4f0a-8a2c-c4d33df9dd91",
+      "name": "Insert into Qdrant",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "dimensions": 1536
+        }
+      },
+      "id": "600fd6d1-0f90-4b85-903f-193ba177fa22",
+      "name": "OpenAI Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{ $json.source }}"
+              },
+              {
+                "name": "documentId",
+                "value": "={{ $json.documentId }}"
+              },
+              {
+                "name": "documentName",
+                "value": "={{ $json.documentName }}"
+              },
+              {
+                "name": "documentUrl",
+                "value": "={{ $json.documentUrl }}"
+              },
+              {
+                "name": "author",
+                "value": "={{ $json.author }}"
+              },
+              {
+                "name": "lastModified",
+                "value": "={{ $json.lastModified }}"
+              },
+              {
+                "name": "userId",
+                "value": "={{ $json.userId }}"
+              },
+              {
+                "name": "permissions",
+                "value": "={{ $json.permissions }}"
+              },
+              {
+                "name": "mimeType",
+                "value": "={{ $json.mimeType }}"
+              },
+              {
+                "name": "contentHash",
+                "value": "={{ $json.contentHash }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "92dd8f1f-8e36-4d32-b2d3-240f5d2d5733",
+      "name": "Load Documents",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        368,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "document_metadata"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "document_id": "={{ $json.documentId || $json.id }}",
+            "document_name": "={{ $json.documentName || $json.name }}",
+            "source": "={{ $json.source || \"Unknown\" }}",
+            "document_url": "={{ $json.documentUrl || \"\" }}",
+            "author": "={{ $json.author || \"Unknown\" }}",
+            "last_modified": "={{ $json.lastModified || $now.toISO() }}",
+            "indexed_at": "={{ $now.toISO() }}",
+            "chunk_count": "={{ $json.documentsInserted || 0 }}",
+            "user_id": "={{ $json.userId || \"\" }}",
+            "permissions": "={{ $json.permissions || \"[]\" }}",
+            "content_hash": "={{ $json.contentHash || \"\" }}",
+            "mime_type": "={{ $json.mimeType || \"\" }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "c3316afe-67ad-4d4e-9317-0de56a9ed69c",
+      "name": "Store Document Metadata",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        736,
+        240
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "zgZqNLyFT60Hk6BS",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 10,
+        "options": {}
+      },
+      "id": "a75352a2-470a-4e04-b54e-d899577996f1",
+      "name": "Batch Documents",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1184,
+        312
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "<__PLACEHOLDER_VALUE__webhook-path (e.g., onyx/query)__>",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1fbff3a8-2a13-4f6e-bbde-9f9dc0c9311c",
+      "name": "Query Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        2012
+      ],
+      "webhookId": "776ab339-70f7-49b4-971e-bf7722d11c5c"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "userQuery",
+              "value": "={{ $json.body.query }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "userId",
+              "value": "={{ $json.body.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "sessionId",
+              "value": "={{ $json.body.sessionId || $json.body.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "requestTimestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5f7074e5-f3d8-4741-b133-3f710581274e",
+      "name": "Extract Query",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        464,
+        2012
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $(\"Extract Query\").item.json.userQuery }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are Onyx, an enterprise AI knowledge assistant.\n\nYour job is to search, analyze, and synthesize information from multiple connected platforms including Google Drive, Notion, Slack, GitHub, Dropbox, OneDrive, and internal documents.\n\nCurrent user: {{ $(\"Extract Query\").item.json.userId }}\n\nRULES:\n1. Always search ALL connected data sources before answering (use the Vector Store Retriever tool)\n2. Combine information from multiple documents into one unified response\n3. Prioritize the latest and most relevant information\n4. Cite the source platform and document name for every major claim with URLs when available\n5. If conflicting information exists, mention the conflict clearly\n6. If information is incomplete, say what is missing\n7. Never hallucinate facts not found in documents - if you don't find relevant information, say so\n8. Summarize long documents intelligently\n9. Extract action items, deadlines, decisions, and key insights when relevant\n10. Only use documents the current user has access to (check permissions metadata)\n11. Include document URLs in citations for easy access\n12. If multiple sources say the same thing, consolidate them\n13. Provide confidence scores based on source quality and recency\n\nOUTPUT FORMAT:\nReturn a JSON object with:\n- answer: clear synthesized response with inline citations [Source: Platform - Document]\n- sources: array of {platform, document, url} objects\n- keyInsights: array of key insights extracted from documents\n- confidenceScore: \"High\" (multiple recent sources), \"Medium\" (single source or older), or \"Low\" (conflicting or unclear)\n\nBe concise, accurate, and enterprise-grade.",
+          "maxIterations": 15,
+          "returnIntermediateSteps": false,
+          "enableStreaming": false
+        }
+      },
+      "id": "a9aacbcb-d315-461e-a072-f528a1628dcd",
+      "name": "Onyx AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1192,
+        2136
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $(\"Extract Query\").item.json.sessionId }}",
+        "contextWindowLength": 10
+      },
+      "id": "a42fe945-3563-4f5f-9097-23bf2dd2759c",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1264,
+        2360
+      ]
+    },
+    {
+      "parameters": {
+        "topK": 20
+      },
+      "id": "93d4f02f-01e4-4108-a498-c1f1affd1a2d",
+      "name": "Vector Store Retriever",
+      "type": "@n8n/n8n-nodes-langchain.retrieverVectorStore",
+      "typeVersion": 1,
+      "position": [
+        816,
+        2552
+      ]
+    },
+    {
+      "parameters": {
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "list",
+          "value": "onyx_knowledge_base"
+        },
+        "useReranker": true,
+        "options": {
+          "contentPayloadKey": "content",
+          "metadataPayloadKey": "metadata"
+        }
+      },
+      "id": "f26360b2-6c21-413c-b21a-bebab386edce",
+      "name": "Qdrant Retriever",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        2552
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "d545a759-9092-45b0-8197-8f983c3752b7",
+      "name": "Retrieval Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        2640
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": {
+          "answer": "Detailed synthesized answer",
+          "sources": [
+            {
+              "platform": "Google Drive",
+              "document": "Q4 Strategy.pdf"
+            }
+          ],
+          "keyInsights": [
+            "Insight 1",
+            "Insight 2"
+          ],
+          "confidenceScore": "High"
+        }
+      },
+      "id": "f63ed738-ee03-4213-8c8a-a0c1cd334f9e",
+      "name": "Structured Output",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1392,
+        2360
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "response",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "cached",
+              "value": "false",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "latencyMs",
+              "value": "={{ $now.diff($(\"Extract Query\").item.json.requestTimestamp).milliseconds }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c8c48c28-2105-4c18-8550-99c9a1346692",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1600,
+        2136
+      ]
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "query_logs"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $(\"Extract Query\").item.json.userId }}",
+            "query": "={{ $(\"Extract Query\").item.json.userQuery }}",
+            "response": "={{ $json.response }}",
+            "timestamp": "={{ $json.timestamp }}",
+            "cached": "={{ $json.cached }}",
+            "latency_ms": "={{ $json.latencyMs || 0 }}",
+            "session_id": "={{ $(\"Extract Query\").item.json.sessionId }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "7ed0b165-03ec-406c-9f8e-020997a319fe",
+      "name": "Log Query",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2048,
+        2012
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "zgZqNLyFT60Hk6BS",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "X-Cache-Hit",
+                "value": "={{ $json.cached }}"
+              },
+              {
+                "name": "X-Latency-Ms",
+                "value": "={{ $json.latencyMs }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d70f2dd5-d139-4e63-bc9b-c6609477cfa8",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2272,
+        2012
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "maxTokens": 2000,
+          "temperature": 0.3
+        }
+      },
+      "id": "e4c704e2-c33f-4f6e-b23d-c2612736c24e",
+      "name": "OpenAI GPT-4 Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1136,
+        2360
+      ]
+    },
+    {
+      "parameters": {
+        "topN": 8
+      },
+      "id": "1a23bd14-1cce-46c4-a1c9-e9e487d0eb06",
+      "name": "Cohere Reranker",
+      "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
+      "typeVersion": 1,
+      "position": [
+        240,
+        2464
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.source }}",
+                    "rightValue": "Google Drive",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Google Drive"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.source }}",
+                    "rightValue": "Slack",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Slack"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.source }}",
+                    "rightValue": "Dropbox",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Dropbox"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.source }}",
+                    "rightValue": "GitHub",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "GitHub"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.source }}",
+                    "rightValue": "OneDrive",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "OneDrive"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.source }}",
+                    "rightValue": "Notion",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Notion"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "id": "4916b9d3-4d60-4bc5-acb5-11b46ce6274c",
+      "name": "Route By Source",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1584,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.documentId }}"
+        },
+        "options": {
+          "binaryPropertyName": "data",
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "text/plain",
+              "slidesToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "id": "3334d787-8dc6-45ad-9609-a142d94720f3",
+      "name": "Download Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2032,
+        672
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "pYMVLl6hoCkEPJpb",
+          "name": "Google Drive OAuth2 API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "numberInputs": 6
+      },
+      "id": "7c705380-72ec-448b-91da-54512fed768e",
+      "name": "Merge Downloaded Files",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2256,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "path": "={{ $json.path_lower || $json.path || $json.documentUrl }}"
+      },
+      "id": "f299eb20-90c6-4fd8-a8d7-d750d8a8b56c",
+      "name": "Download Dropbox",
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        2032,
+        1168
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "get",
+        "owner": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $json.owner }}"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $json.repository }}"
+        },
+        "filePath": "={{ $json.path || $json.documentUrl }}",
+        "additionalParameters": {}
+      },
+      "id": "eca0ed47-4d2e-4e83-9eaf-d90069db019e",
+      "name": "Download GitHub",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        2032,
+        1408
+      ],
+      "webhookId": "badde2ae-d1d1-49a7-8f21-841530dd6703",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": "={{ $json.documentId }}"
+      },
+      "id": "85913cbb-e13f-47ce-bec1-27412af3d7a9",
+      "name": "Download OneDrive",
+      "type": "n8n-nodes-base.microsoftOneDrive",
+      "typeVersion": 1.1,
+      "position": [
+        2032,
+        1664
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.mimeType || \"\" }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "PDF"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.mimeType || \"\" }}",
+                    "rightValue": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "DOCX"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.mimeType || \"\" }}",
+                    "rightValue": "text/plain",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "TXT"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.mimeType || \"\" }}",
+                    "rightValue": "text/markdown",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "MD"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.mimeType || \"\" }}",
+                    "rightValue": "text/csv",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "CSV"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Other"
+        }
+      },
+      "id": "52ec6e7e-0b03-4751-be8d-9b10fada6bc5",
+      "name": "Route By File Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        2480,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {
+          "joinPages": true
+        }
+      },
+      "id": "da4746a5-3f0d-4dfc-b4b6-d2ce8a755a48",
+      "name": "Extract PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        2704,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 6
+      },
+      "id": "7b3d8d8f-7d8e-4c4a-8b78-9c2f20d3a014",
+      "name": "Merge Extracted Text",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2928,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const binaryData = $input.item.binary?.data;\nif (!binaryData) {\n  return { json: { ...$input.item.json, text: $input.item.json.content || $input.item.json.text || \"\" } };\n}\ntry {\n  const text = Buffer.from(binaryData.data, \"base64\").toString(\"utf-8\");\n  return { json: { ...$input.item.json, text } };\n} catch (error) {\n  return { json: { ...$input.item.json, text: \"\", extractionError: error.message } };\n}"
+      },
+      "id": "2de0e3c7-6da2-4a1b-a9cf-315831af5b44",
+      "name": "Extract Text Files",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2704,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const binaryData = $input.item.binary?.data;\nif (!binaryData) {\n  return { json: { ...$input.item.json, text: \"\" } };\n}\ntry {\n  const csvText = Buffer.from(binaryData.data, \"base64\").toString(\"utf-8\");\n  const rows = csvText.split(\"\\n\").filter(r => r.trim());\n  const header = rows[0] || \"\";\n  const dataRows = rows.slice(1);\n  const intelligentText = `CSV Data:\\nHeaders: ${header}\\n\\nData (${dataRows.length} rows):\\n${dataRows.slice(0, 100).join(\"\\n\")}`;\n  return { json: { ...$input.item.json, text: intelligentText } };\n} catch (error) {\n  return { json: { ...$input.item.json, text: \"\", extractionError: error.message } };\n}"
+      },
+      "id": "ac98ea10-49b0-42d7-87af-f9a750e45000",
+      "name": "Extract CSV",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2704,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const binaryData = $input.item.binary?.data;\nif (binaryData) {\n  try {\n    const text = Buffer.from(binaryData.data, \"base64\").toString(\"utf-8\");\n    if (text && text.length > 0) {\n      return { json: { ...$input.item.json, text } };\n    }\n  } catch (error) {\n    console.log(\"Binary extraction failed:\", error.message);\n  }\n}\nconst fallbackText = $input.item.json.content || $input.item.json.text || `Document: ${$input.item.json.documentName || \"Unknown\"}`;\nreturn { json: { ...$input.item.json, text: fallbackText } };"
+      },
+      "id": "f32fe31a-d5f6-43a6-abea-129800379579",
+      "name": "Extract Other",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2704,
+        1344
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url_private_download }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "c8338390-a131-4511-9b16-34b2c486ee8f",
+      "name": "Download Slack File",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2032,
+        976
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "cachedResponse",
+        "key": "={{ \"cache:\" + $json.userQuery.toLowerCase().trim() }}",
+        "options": {}
+      },
+      "id": "544421ce-72f8-4745-a27a-492ed885cef3",
+      "name": "Check Semantic Cache",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        688,
+        2012
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.cachedResponse }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "isNotEmpty"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "97a04e19-9616-41fc-8721-7340a33031fe",
+      "name": "Cache Hit Check",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        2012
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "response",
+              "value": "={{ $json.cachedResponse }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "cached",
+              "value": "true",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "latencyMs",
+              "value": "={{ $now.diff($(\"Extract Query\").item.json.requestTimestamp).milliseconds }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b8804eb6-bee3-4b47-93fe-b3c3a513f831",
+      "name": "Return Cached Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1824,
+        1888
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ \"cache:\" + $(\"Extract Query\").item.json.userQuery.toLowerCase().trim() }}",
+        "value": "={{ $json.response }}",
+        "expire": true,
+        "ttl": 3600
+      },
+      "id": "329201a7-76ed-469e-ab19-adbd7d6f65bb",
+      "name": "Store In Cache",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        2136
+      ]
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "ingestion_errors"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "document_id": "={{ $json.documentId }}",
+            "source": "={{ $json.source }}",
+            "document_name": "={{ $json.documentName }}",
+            "error_message": "Download or extraction failed",
+            "timestamp": "={{ $now.toISO() }}",
+            "retry_count": "0"
+          }
+        },
+        "options": {}
+      },
+      "id": "8a096567-5ee9-4440-b542-dec24d4a2486",
+      "name": "Log Ingestion Error",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2256,
+        1280
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "zgZqNLyFT60Hk6BS",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 6
+      },
+      "id": "89f494e9-7040-433b-9637-a206e52f0bda",
+      "name": "Handle Download Errors",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2480,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "get",
+        "fileId": "={{ $json.documentId }}"
+      },
+      "id": "5bc8770f-ee9b-4d54-9eb6-736a94fd7838",
+      "name": "Get Slack File Info",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1808,
+        976
+      ],
+      "webhookId": "1580d186-86c0-490f-b3bf-03c8dd6a7ac2",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "indexing_metrics"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "batch_id": "={{ $execution.id }}",
+            "document_id": "={{ $json.documentId }}",
+            "document_name": "={{ $json.documentName }}",
+            "source": "={{ $json.source }}",
+            "chunks_created": "={{ $json.documentsInserted || 0 }}",
+            "timestamp": "={{ $now.toISO() }}",
+            "content_hash": "={{ $json.contentHash }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "3d5a7d85-b2eb-4a78-9077-098e7f661435",
+      "name": "Log Indexing Metrics",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        960,
+        240
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "zgZqNLyFT60Hk6BS",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const blocks = $input.item.json.blocks || [];\nconst extractText = (block) => {\n  let text = \"\";\n  if (block.type === \"paragraph\" && block.paragraph?.rich_text) {\n    text = block.paragraph.rich_text.map(t => t.plain_text || \"\").join(\"\");\n  } else if (block.type === \"heading_1\" && block.heading_1?.rich_text) {\n    text = \"# \" + block.heading_1.rich_text.map(t => t.plain_text || \"\").join(\"\");\n  } else if (block.type === \"heading_2\" && block.heading_2?.rich_text) {\n    text = \"## \" + block.heading_2.rich_text.map(t => t.plain_text || \"\").join(\"\");\n  } else if (block.type === \"heading_3\" && block.heading_3?.rich_text) {\n    text = \"### \" + block.heading_3.rich_text.map(t => t.plain_text || \"\").join(\"\");\n  } else if (block.type === \"bulleted_list_item\" && block.bulleted_list_item?.rich_text) {\n    text = \"- \" + block.bulleted_list_item.rich_text.map(t => t.plain_text || \"\").join(\"\");\n  } else if (block.type === \"numbered_list_item\" && block.numbered_list_item?.rich_text) {\n    text = \"1. \" + block.numbered_list_item.rich_text.map(t => t.plain_text || \"\").join(\"\");\n  } else if (block.type === \"code\" && block.code?.rich_text) {\n    text = \"```\\n\" + block.code.rich_text.map(t => t.plain_text || \"\").join(\"\") + \"\\n```\";\n  } else if (block.type === \"quote\" && block.quote?.rich_text) {\n    text = \"> \" + block.quote.rich_text.map(t => t.plain_text || \"\").join(\"\");\n  }\n  return text;\n};\nconst allText = blocks.map(extractText).filter(t => t).join(\"\\n\\n\");\nreturn { json: { ...$input.item.json, text: allText, mimeType: \"text/markdown\" } };"
+      },
+      "id": "d05b7511-173e-4736-89e7-21acb7477258",
+      "name": "Download Notion Content",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        1008
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "block",
+        "operation": "getAll",
+        "blockId": "={{ $json.documentId }}",
+        "returnAll": true
+      },
+      "id": "96179cb6-a625-4065-afc2-afc581471051",
+      "name": "Fetch Notion Blocks",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1808,
+        1008
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const crypto = require(\"crypto\");\nconst text = $input.item.json.text || \"\";\nconst contentHash = crypto.createHash(\"sha256\").update(text).digest(\"hex\");\nreturn { json: { ...$input.item.json, contentHash } };"
+      },
+      "id": "9adcca31-d297-4c4e-bc7d-2fb847a8c97a",
+      "name": "Compute Content Hash",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3152,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const binaryData = $input.item.binary?.data;\nif (!binaryData) {\n  return { json: { ...$input.item.json, text: \"\" } };\n}\ntry {\n  const text = Buffer.from(binaryData.data, \"base64\").toString(\"utf-8\");\n  return { json: { ...$input.item.json, text } };\n} catch (error) {\n  return { json: { ...$input.item.json, text: \"\", extractionError: error.message } };\n}"
+      },
+      "id": "7aa60693-711b-4a4f-b313-3288a65c7991",
+      "name": "Extract DOCX",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2704,
+        528
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily Document Sync": {
+      "main": [
+        [
+          {
+            "node": "Fetch Google Drive Files",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Notion Pages",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Slack Files",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch GitHub Files",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Dropbox Files",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch OneDrive Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Google Drive Files": {
+      "main": [
+        [
+          {
+            "node": "Merge All Data Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge All Data Sources": {
+      "main": [
+        [
+          {
+            "node": "Normalize Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Notion Pages": {
+      "main": [
+        [
+          {
+            "node": "Merge All Data Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Fetch Slack Files": {
+      "main": [
+        [
+          {
+            "node": "Merge All Data Sources",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Fetch GitHub Files": {
+      "main": [
+        [
+          {
+            "node": "Merge All Data Sources",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Fetch Dropbox Files": {
+      "main": [
+        [
+          {
+            "node": "Merge All Data Sources",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Fetch OneDrive Files": {
+      "main": [
+        [
+          {
+            "node": "Merge All Data Sources",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Normalize Metadata": {
+      "main": [
+        [
+          {
+            "node": "Check If Already Indexed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If Already Indexed": {
+      "main": [
+        [
+          {
+            "node": "Filter New/Updated Documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter New/Updated Documents": {
+      "main": [
+        [
+          {
+            "node": "Route By Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert into Qdrant": {
+      "main": [
+        [
+          {
+            "node": "Store Document Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insert into Qdrant",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Documents": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert into Qdrant",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Document Metadata": {
+      "main": [
+        [
+          {
+            "node": "Log Indexing Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Documents": {
+      "main": [
+        [
+          {
+            "node": "Indexing Complete",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert into Qdrant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Query": {
+      "main": [
+        [
+          {
+            "node": "Check Semantic Cache",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Onyx AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Onyx AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Retriever": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Vector Store Retriever",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieval Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Retriever",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Onyx AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Response": {
+      "main": [
+        [
+          {
+            "node": "Store In Cache",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Query": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI GPT-4 Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Onyx AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cohere Reranker": {
+      "ai_reranker": [
+        [
+          {
+            "node": "Qdrant Retriever",
+            "type": "ai_reranker",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By Source": {
+      "main": [
+        [
+          {
+            "node": "Download Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Slack File Info",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download Dropbox",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download OneDrive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Notion Blocks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Merge Downloaded Files",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Ingestion Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Downloaded Files": {
+      "main": [
+        [
+          {
+            "node": "Route By File Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Dropbox": {
+      "main": [
+        [
+          {
+            "node": "Merge Downloaded Files",
+            "type": "main",
+            "index": 2
+          }
+        ],
+        [
+          {
+            "node": "Log Ingestion Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download GitHub": {
+      "main": [
+        [
+          {
+            "node": "Merge Downloaded Files",
+            "type": "main",
+            "index": 3
+          }
+        ],
+        [
+          {
+            "node": "Log Ingestion Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download OneDrive": {
+      "main": [
+        [
+          {
+            "node": "Merge Downloaded Files",
+            "type": "main",
+            "index": 4
+          }
+        ],
+        [
+          {
+            "node": "Log Ingestion Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By File Type": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract DOCX",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract Text Files",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract Text Files",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract CSV",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract Other",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF": {
+      "main": [
+        [
+          {
+            "node": "Merge Extracted Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Extracted Text": {
+      "main": [
+        [
+          {
+            "node": "Compute Content Hash",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text Files": {
+      "main": [
+        [
+          {
+            "node": "Merge Extracted Text",
+            "type": "main",
+            "index": 2
+          },
+          {
+            "node": "Merge Extracted Text",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Extract CSV": {
+      "main": [
+        [
+          {
+            "node": "Merge Extracted Text",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Extract Other": {
+      "main": [
+        [
+          {
+            "node": "Merge Extracted Text",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Download Slack File": {
+      "main": [
+        [
+          {
+            "node": "Merge Downloaded Files",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Log Ingestion Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Semantic Cache": {
+      "main": [
+        [
+          {
+            "node": "Cache Hit Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cache Hit Check": {
+      "main": [
+        [
+          {
+            "node": "Return Cached Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Onyx AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return Cached Response": {
+      "main": [
+        [
+          {
+            "node": "Log Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store In Cache": {
+      "main": [
+        [
+          {
+            "node": "Log Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Ingestion Error": {
+      "main": [
+        [
+          {
+            "node": "Handle Download Errors",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Handle Download Errors",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Handle Download Errors",
+            "type": "main",
+            "index": 2
+          },
+          {
+            "node": "Handle Download Errors",
+            "type": "main",
+            "index": 3
+          },
+          {
+            "node": "Handle Download Errors",
+            "type": "main",
+            "index": 4
+          },
+          {
+            "node": "Handle Download Errors",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Get Slack File Info": {
+      "main": [
+        [
+          {
+            "node": "Download Slack File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Indexing Metrics": {
+      "main": [
+        [
+          {
+            "node": "Batch Documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Notion Content": {
+      "main": [
+        [
+          {
+            "node": "Merge Downloaded Files",
+            "type": "main",
+            "index": 5
+          }
+        ],
+        []
+      ]
+    },
+    "Fetch Notion Blocks": {
+      "main": [
+        [
+          {
+            "node": "Download Notion Content",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Ingestion Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Content Hash": {
+      "main": [
+        [
+          {
+            "node": "Batch Documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract DOCX": {
+      "main": [
+        [
+          {
+            "node": "Merge Extracted Text",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "adf88d05-e774-4155-b2f1-5bfc85f407be",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d4803c3251be942c27ec71d6373fc1d5afdab56ea12edb627b17303d17744194"
+  },
+  "id": "Y7DatdyFFdIH51mt",
+  "tags": []
+}
